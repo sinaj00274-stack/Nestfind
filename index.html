@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NestFind — Homes for Rent</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --cream: #F7F4EF;
+    --sand: #E8E0D0;
+    --clay: #C4A882;
+    --bark: #7A5C3C;
+    --soil: #3D2B1F;
+    --sage: #8A9E8C;
+    --white: #FFFDF9;
+    --text: #2C1E14;
+    --muted: #7A6A5A;
+  }
+  body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--text); }
+
+  nav {
+    background: var(--white);
+    border-bottom: 1px solid var(--sand);
+    padding: 0 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 68px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--bark);
+    letter-spacing: -0.5px;
+  }
+  .logo span { color: var(--clay); }
+  nav ul { list-style: none; display: flex; gap: 2rem; }
+  nav ul li a {
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--muted);
+    letter-spacing: 0.3px;
+    transition: color 0.2s;
+  }
+  nav ul li a:hover { color: var(--bark); }
+  .nav-cta {
+    background: var(--bark);
+    color: var(--white) !important;
+    padding: 8px 20px;
+    border-radius: 6px;
+    font-weight: 500 !important;
+  }
+
+  .hero {
+    background: var(--soil);
+    color: var(--cream);
+    padding: 90px 3rem 80px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 420px; height: 420px;
+    border-radius: 50%;
+    background: var(--bark);
+    opacity: 0.15;
+  }
+  .hero-inner { max-width: 600px; position: relative; }
+  .hero-tag {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--clay);
+    border: 1px solid var(--clay);
+    padding: 5px 14px;
+    border-radius: 3px;
+    margin-bottom: 1.5rem;
+    font-weight: 500;
+  }
+  .hero h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 62px;
+    font-weight: 500;
+    line-height: 1.08;
+    margin-bottom: 1.2rem;
+    letter-spacing: -1px;
+  }
+  .hero h1 em { font-style: italic; color: var(--clay); }
+  .hero p { font-size: 16px; color: rgba(232,224,208,0.75); line-height: 1.7; max-width: 440px; margin-bottom: 2.5rem; }
+
+  .search-bar {
+    background: var(--white);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    border: 1.5px solid var(--clay);
+    max-width: 580px;
+  }
+  .search-bar select, .search-bar input {
+    border: none;
+    outline: none;
+    background: transparent;
+    padding: 16px 18px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    flex: 1;
+  }
+  .search-bar .divider { width: 1px; height: 28px; background: var(--sand); }
+  .search-bar button {
+    background: var(--bark);
+    color: var(--white);
+    border: none;
+    padding: 14px 24px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    margin: 5px;
+    border-radius: 7px;
+    transition: background 0.2s;
+  }
+  .search-bar button:hover { background: var(--soil); }
+
+  .stats {
+    display: flex;
+    gap: 2.5rem;
+    margin-top: 2.5rem;
+  }
+  .stat-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--white);
+    line-height: 1;
+  }
+  .stat-lbl { font-size: 12px; color: rgba(232,224,208,0.55); margin-top: 3px; letter-spacing: 0.3px; }
+
+  .section { padding: 64px 3rem; }
+  .section-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 2.5rem;
+  }
+  .section-header h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 38px;
+    font-weight: 500;
+    color: var(--soil);
+    letter-spacing: -0.5px;
+  }
+  .view-all {
+    font-size: 13px;
+    color: var(--bark);
+    text-decoration: none;
+    border-bottom: 1px solid var(--clay);
+    padding-bottom: 1px;
+    cursor: pointer;
+  }
+
+  .listings-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+  .listing-card {
+    background: var(--white);
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--sand);
+    transition: transform 0.25s, border-color 0.25s;
+    cursor: pointer;
+  }
+  .listing-card:hover { transform: translateY(-4px); border-color: var(--clay); }
+
+  .card-img {
+    width: 100%;
+    height: 190px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 54px;
+  }
+  .badge {
+    position: absolute;
+    top: 12px; left: 12px;
+    background: var(--soil);
+    color: var(--cream);
+    font-size: 10px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-weight: 500;
+  }
+  .badge.new { background: var(--sage); }
+  .fav-btn {
+    position: absolute;
+    top: 12px; right: 12px;
+    width: 30px; height: 30px;
+    background: var(--white);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    border: 1px solid var(--sand);
+    cursor: pointer;
+  }
+
+  .card-body { padding: 1.1rem 1.2rem 1.3rem; }
+  .card-price {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--bark);
+    margin-bottom: 2px;
+  }
+  .card-price span { font-size: 13px; font-weight: 400; color: var(--muted); font-family: 'DM Sans', sans-serif; }
+  .card-title { font-size: 15px; font-weight: 500; color: var(--soil); margin-bottom: 3px; }
+  .card-loc { font-size: 13px; color: var(--muted); margin-bottom: 0.9rem; }
+  .card-loc::before { content: '📍'; font-size: 11px; margin-right: 4px; }
+  .card-meta {
+    display: flex;
+    gap: 1rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--sand);
+  }
+  .meta-item { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 4px; }
+
+  .features { background: var(--white); }
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1.5rem;
+  }
+  .feature-card {
+    background: var(--cream);
+    border-radius: 10px;
+    padding: 1.5rem;
+    border: 1px solid var(--sand);
+  }
+  .feature-icon { font-size: 28px; margin-bottom: 0.75rem; }
+  .feature-card h3 { font-size: 15px; font-weight: 500; color: var(--soil); margin-bottom: 5px; }
+  .feature-card p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  .testimonial {
+    background: var(--soil);
+    color: var(--cream);
+    padding: 64px 3rem;
+    text-align: center;
+  }
+  .testimonial blockquote {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px;
+    font-style: italic;
+    font-weight: 400;
+    max-width: 680px;
+    margin: 0 auto 1.5rem;
+    line-height: 1.5;
+    color: var(--cream);
+  }
+  .testimonial cite { font-size: 13px; color: var(--clay); }
+
+  footer {
+    background: var(--bark);
+    color: rgba(247,244,239,0.75);
+    padding: 2.5rem 3rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+  }
+  .footer-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--cream);
+  }
+  .footer-links { display: flex; gap: 1.5rem; }
+  .footer-links a { color: rgba(247,244,239,0.65); text-decoration: none; }
+  .footer-links a:hover { color: var(--cream); }
+
+  @media (max-width: 640px) {
+    .hero h1 { font-size: 40px; }
+    .stats { gap: 1.5rem; }
+    nav ul { display: none; }
+    .section { padding: 48px 1.5rem; }
+    .hero { padding: 60px 1.5rem; }
+    footer { flex-direction: column; gap: 1rem; text-align: center; }
+    .footer-links { flex-wrap: wrap; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Nest<span>Find</span></div>
+  <ul>
+    <li><a href="#">Browse</a></li>
+    <li><a href="#">Neighborhoods</a></li>
+    <li><a href="#">About</a></li>
+    <li><a href="#" class="nav-cta">List Your Home</a></li>
+  </ul>
+</nav>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-tag">Homes for Rent</div>
+    <h1>Find your next<br><em>perfect</em> home.</h1>
+    <p>Thoughtfully curated rental homes across the city. From cozy studios to spacious family houses — we help you find a place that truly feels like yours.</p>
+    <div class="search-bar">
+      <select>
+        <option>All Types</option>
+        <option>Studio</option>
+        <option>Apartment</option>
+        <option>House</option>
+        <option>Townhouse</option>
+      </select>
+      <div class="divider"></div>
+      <input type="text" placeholder="Enter location or zip code..." />
+      <button>Search</button>
+    </div>
+    <div class="stats">
+      <div class="stat-item">
+        <div class="stat-num">340+</div>
+        <div class="stat-lbl">Active Listings</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">12K</div>
+        <div class="stat-lbl">Happy Tenants</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">98%</div>
+        <div class="stat-lbl">Satisfaction Rate</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-header">
+    <h2>Featured Rentals</h2>
+    <a class="view-all">View all listings →</a>
+  </div>
+  <div class="listings-grid">
+
+    <div class="listing-card">
+      <div class="card-img" style="background:#E8DFD0;">
+        🏡
+        <div class="badge new">New</div>
+        <div class="fav-btn">♡</div>
+      </div>
+      <div class="card-body">
+        <div class="card-price">₱28,000 <span>/ month</span></div>
+        <div class="card-title">Charming 3BR Townhouse</div>
+        <div class="card-loc">Bonifacio Global City, Taguig</div>
+        <div class="card-meta">
+          <span class="meta-item">🛏 3 beds</span>
+          <span class="meta-item">🚿 2 baths</span>
+          <span class="meta-item">📐 120 m²</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="listing-card">
+      <div class="card-img" style="background:#D0DDD0;">
+        🏠
+        <div class="badge">Popular</div>
+        <div class="fav-btn">♡</div>
+      </div>
+      <div class="card-body">
+        <div class="card-price">₱18,500 <span>/ month</span></div>
+        <div class="card-title">Modern 2BR with Garden</div>
+        <div class="card-loc">Alabang, Muntinlupa</div>
+        <div class="card-meta">
+          <span class="meta-item">🛏 2 beds</span>
+          <span class="meta-item">🚿 1 bath</span>
+          <span class="meta-item">📐 85 m²</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="listing-card">
+      <div class="card-img" style="background:#D8D0E0;">
+        🏘
+        <div class="badge new">New</div>
+        <div class="fav-btn">♡</div>
+      </div>
+      <div class="card-body">
+        <div class="card-price">₱45,000 <span>/ month</span></div>
+        <div class="card-title">Spacious 4BR Family Home</div>
+        <div class="card-loc">Magallanes, Makati</div>
+        <div class="card-meta">
+          <span class="meta-item">🛏 4 beds</span>
+          <span class="meta-item">🚿 3 baths</span>
+          <span class="meta-item">📐 200 m²</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="listing-card">
+      <div class="card-img" style="background:#E0D8C8;">
+        🏗
+        <div class="badge">Pet-Friendly</div>
+        <div class="fav-btn">♡</div>
+      </div>
+      <div class="card-body">
+        <div class="card-price">₱12,000 <span>/ month</span></div>
+        <div class="card-title">Cozy Studio Unit</div>
+        <div class="card-loc">Mandaluyong City</div>
+        <div class="card-meta">
+          <span class="meta-item">🛏 Studio</span>
+          <span class="meta-item">🚿 1 bath</span>
+          <span class="meta-item">📐 35 m²</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="listing-card">
+      <div class="card-img" style="background:#D0D8E0;">
+        🏚
+        <div class="badge">Near Schools</div>
+        <div class="fav-btn">♡</div>
+      </div>
+      <div class="card-body">
+        <div class="card-price">₱22,000 <span>/ month</span></div>
+        <div class="card-title">Quiet 3BR Bungalow</div>
+        <div class="card-loc">San Juan, Metro Manila</div>
+        <div class="card-meta">
+          <span class="meta-item">🛏 3 beds</span>
+          <span class="meta-item">🚿 2 baths</span>
+          <span class="meta-item">📐 110 m²</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="listing-card">
+      <div class="card-img" style="background:#E8D0C8;">
+        🏠
+        <div class="badge">With Parking</div>
+        <div class="fav-btn">♡</div>
+      </div>
+      <div class="card-body">
+        <div class="card-price">₱35,000 <span>/ month</span></div>
+        <div class="card-title">Executive 3BR Home</div>
+        <div class="card-loc">Forbes Park, Makati</div>
+        <div class="card-meta">
+          <span class="meta-item">🛏 3 beds</span>
+          <span class="meta-item">🚿 3 baths</span>
+          <span class="meta-item">📐 160 m²</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section class="section features">
+  <div class="section-header">
+    <h2>Why rent with NestFind?</h2>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">🔍</div>
+      <h3>Verified Listings</h3>
+      <p>Every property is inspected and verified before it appears on our platform.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📝</div>
+      <h3>Easy Applications</h3>
+      <p>Apply to multiple homes with a single profile. No repetitive paperwork.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔐</div>
+      <h3>Secure Payments</h3>
+      <p>Pay rent safely online. All transactions are encrypted and protected.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🤝</div>
+      <h3>Dedicated Support</h3>
+      <p>Our team is here 7 days a week to help you settle in smoothly.</p>
+    </div>
+  </div>
+</section>
+
+<section class="testimonial">
+  <blockquote>"NestFind helped me find a home I genuinely love in under two weeks. The whole process was smooth, honest, and stress-free."</blockquote>
+  <cite>— Maria Santos, BGC resident since 2024</cite>
+</section>
+
+<footer>
+  <div class="footer-logo">NestFind</div>
+  <div class="footer-links">
+    <a href="#">Privacy</a>
+    <a href="#">Terms</a>
+    <a href="#">Contact</a>
+    <a href="#">Careers</a>
+    <a href="#">Blog</a>
+  </div>
+  <div>© 2026 NestFind. All rights reserved.</div>
+</footer>
+
+</body>
+</html>
